@@ -101,7 +101,6 @@ impl Vars {
     }
 
     pub fn stack_offset_of(&self, variable: &str) -> Option<isize> {
-        dbg!((&variable, &self.vars, &self.outer_params));
         self.vars
             .iter()
             .rev()
