@@ -1,0 +1,42 @@
+WIDTH = #128
+HEIGHT = #96
+
+HALF_WIDTH = #64
+HALF_HEIGHT = #48
+
+main() {
+.L0:
+    call render()
+    jmp .L0
+}
+
+render() {
+    alloc(x: a16) {
+        mov x WIDTH
+    .L0:
+        alloc(y: a16) {
+            mov y HEIGHT
+        .L1:
+            param(p1: u16) {
+                mov p1 x
+                param(p2: u16) {
+                    mov p2 y
+                    call vignette
+                }
+            }
+            jrnzdec y .L1
+        }
+        jrnzdec x .L0
+    }
+}
+
+vignette(x: u16, y: u16) -> u16 {
+    sub x HALF_WIDTH
+    sub y HALF_HEIGHT
+    imul x x
+    mov result y
+    imul result result
+    add result x
+    shr result #9
+    ret
+}

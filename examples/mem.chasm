@@ -1,0 +1,21 @@
+mem::HEAP {
+    dw #0
+}
+
+mem::alloc(size: u16) -> &any {
+    alloc(result: &any) {
+        read result mem::HEAP
+        sub result size
+        write mem::HEAP result
+        ret result
+    }
+}
+
+mem::copy(dst: &any, src: &any, len: u16) {
+    jmp .L1
+.L0:
+    copyitr dst src
+.L1:
+    jrnzdec len .L0
+    ret
+}

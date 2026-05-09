@@ -1,0 +1,19 @@
+inc_ptr(x[1]) {
+    alloc temp[1] {
+        read temp x
+        add temp #1
+        write x temp
+    }
+    ret
+}
+
+create_pointer() {
+    alloc x[1] {
+        mov x #0
+        param x_ptr[1] {
+            ref x_ptr x
+            call inc_ptr
+        }
+    }
+    ret
+}

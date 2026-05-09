@@ -4,3 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+amine = { git  = "https://github.com/cc-aegis/amine.git", package = "assembler" }
