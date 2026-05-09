@@ -3,50 +3,71 @@ use crate::ir::{Instruction, NoOpOpcode, Operand, Section, SingleOpOpcode, TwoOp
 mod compilation;
 mod ir;
 
-fn main() {
-    use Instruction as I;
-    use NoOpOpcode as NOO;
-    use Operand as O;
-    use SingleOpOpcode as SOO;
-    use TwoOpOpcode as TOO;
+macro_rules! inst {
+    (ref, $op1:expr, $op2:expr) => {
+        Instruction::Reference(Operand::Variable($op1.to_string()), $op2.to_string())
+    };
+    ($opcode:ident, $op1:expr, $op2:expr) => {
+        Instruction::TwoOp(TwoOpOpcode::$opcode, Operand::Variable($op1.to_string()), Operand::Variable($op2.to_string()))
+    };
+    ($opcode:ident, $op1:expr, val $op2:expr) => {
+        Instruction::TwoOp(TwoOpOpcode::$opcode, Operand::Variable($op1.to_string()), Operand::Constant($op2))
+    };
+    ($opcode:ident, val $op1:expr, val $op2:expr) => {
+        Instruction::TwoOp(TwoOpOpcode::$opcode, Operand::Constant($op1), Operand::Constant($op2))
+    };
+    ($opcode:ident, val $op1:expr, $op2:expr) => {
+        Instruction::TwoOp(TwoOpOpcode::$opcode, Operand::Constant($op1), Operand::Variable($op2.to_string()))
+    };
+    ($opcode:ident, $op:expr) => {
+        Instruction::SingleOp(SingleOpOpcode::$opcode, Operand::Variable($op.to_string()))
+    };
+    ($opcode:ident, val $op:expr) => {
+        Instruction::SingleOp(SingleOpOpcode::$opcode, Operand::Constant($op))
+    };
+    ($opcode:ident) => {
+        Instruction::NoOp(NoOpOpcode::$opcode)
+    };
+}
 
+fn main() {
     let code = vec![
-        ir::Section {
+        Section {
             name: String::from("inc_ptr"),
             signature: Some((vec![(String::from("x"), 1)], None)),
             body: vec![
-                I::Alloc(
+                Instruction::Alloc(
                     String::from("temp"),
                     1,
                     vec![
-                        I::TwoOp(TOO::Read, O::variable("temp"), O::variable("x")),
-                        I::TwoOp(TOO::Add, O::variable("temp"), O::constant(1)),
-                        I::TwoOp(TOO::Write, O::variable("x"), O::variable("temp")),
+                        inst!(Read, "temp", "x"),
+                        inst!(Add, "temp", val 1),
+                        inst!(Write, "x", "temp"),
                     ],
                 ),
-                I::NoOp(NOO::Ret),
+                inst!(Ret),
             ],
         },
-        ir::Section {
+        Section {
             name: String::from("create_pointer"),
             signature: Some((vec![], None)),
             body: vec![
-                I::Alloc(
+                Instruction::Alloc(
                     String::from("x"),
                     1,
                     vec![
-                        I::TwoOp(TOO::Mov, O::variable("x"), O::constant(0)),
-                        I::Param(
+                        inst!(Mov, "x", val 0),
+                        Instruction::Param(
                             String::from("x_ptr"),
                             1,
                             vec![
-                                I::Reference(O::variable("x_ptr"), String::from("x")),
-                                I::SingleOp(SOO::Call, O::variable("inc_ptr")),
+                                inst!(ref, "x_ptr", "x"),
+                                inst!(Call, "inc_ptr"),
                             ],
                         ),
                     ],
                 ),
-                I::NoOp(NOO::Ret),
+                inst!(Ret),
             ],
         },
     ];
